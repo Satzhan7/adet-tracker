@@ -97,3 +97,24 @@ Audit at 1440 / 768 / 390: no edge, row-height, alignment or contrast issues.
 | --- | --- | --- |
 | Year calendar looked scattered: empty days pale with a thin border vs solid marked days, rows 24 / 29 px, missing days (Feb 30) and future days left holes, table narrower than the panel | CSS grid; every slot a 26 px square in every state (outline drawn inside), reserved invisible slots for missing days, hatched slots for future days, columns stretch | All 403 slots 25.5 × 26, 0 columns off-centre, rows equal, grid = panel width |
 | « · » between words | « — » everywhere (88 places) | 0 left |
+
+## Fix — 2026-12-01 (user report: misspacing on phones)
+
+DOM audit (overflow, edges, tap targets, clipped text) on all 8 app pages at 360 / 375 / 390 / 768 / 1440, real data.
+
+| # | Found | Where | Fix | After |
+| --- | --- | --- | --- | --- |
+| 1 | Header row 10 px wider than the screen: page scrolls sideways, theme button cut off | Every page at 360 px | `.side` may shrink at ≤1024 px; title truncates instead of `nowrap` | scrollWidth = 360 |
+| 2 | Header and main panel on different edges (header right edge 5 px from screen, main 12 px) | All pages ≤720 px | Header row padding 0, gap 8; both sit on `--gutter` | Both L12 R12 (phone), L16 R16 (tablet) |
+| 3 | Panel title inset 14 px, panel body 10 px: text and content start at different x | Every panel on phones | Header and body share `--pad` | Same edge |
+| 4 | Spacing values 6 / 10 / 14 / 18 / 20 px mixed per breakpoint; page-header → panel gap 16 but panel → panel 12 on phones | globals.css | One 4 px scale `--sp-1..5` and role tokens (`--gutter`, `--page-pad`, `--gap`, `--pad`, `--pad-y`, `--tile-gap`) that step down at 1024 / 720 px; one-off phone overrides removed | 24/24/16/16 desktop, 16/16/16/16 tablet, 12/12/12/12 phone |
+| 5 | KPI value cut with ellipsis («25 маус…») | Ораза at 360 px | Values wrap on phones; subgrid keeps rows aligned | Full value |
+| 6 | No safe-area handling: floating «Белгілеу» and edges under notch / home indicator | iPhone | `viewport-fit=cover`; shell and FAB pad with `max(token, env(safe-area-inset-*))`; FAB clearance moved from `.main` margin to shell padding | Insets respected |
+| 7 | 6 px between 40–44 px targets (date stepper, quick chips) | Day editor, Құран | 8 px (`--sp-2`) | ≥ 8 px |
+| 8 | Buttons had no pressed state | All controls | 120 ms ease-out `scale(.97)` on press; off under `prefers-reduced-motion` | — |
+
+Desktop: sidebar width, panel layout unchanged; panel padding 14 → 16 and sidebar gap 20 → 24 to sit on the scale. No overflow or clipping at 1024 / 1100 / 1280 / 1440.
+Not changed: tile label sizes, 11–30 px type scale (data-dense, from canvas); sidebar wraps above main between 1025–1100 px with a 4 px edge difference (pre-existing).
+| 9 | Drawer header (300 px) could not fit burger, logo, name, «+», theme: name overflowed | Phone drawer | Drawer 320 px (still `max-width: 100% − 48px`); «+» and spacer hidden inside the open drawer | Name and subtitle not clipped at 360 px |
+
+Dev only: Next.js «N» dev-tools button hidden (`devIndicators: false`); it cannot be restyled.

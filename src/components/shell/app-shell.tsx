@@ -73,7 +73,7 @@ export function AppShell({
           </button>
           <Logo />
           <div className="flex min-w-0 flex-col">
-            <span className="whitespace-nowrap text-lg font-bold">Әдет трекер</span>
+            <span className="truncate text-lg font-bold">Әдет трекер</span>
             <span className="truncate text-[13px] text-[var(--t-text)]">Күнделікті әдеттер</span>
           </div>
           <span className="ml-auto" />

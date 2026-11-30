@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Onest } from "next/font/google";
 import "./globals.css";
 import { THEME_INIT_SCRIPT } from "@/components/shell/theme";
@@ -20,6 +20,13 @@ const onest = Onest({
 export const metadata: Metadata = {
   title: "Әдет трекер",
   description: "Күнделікті әдеттер: намаз, зікір, Құран, денсаулық, ораза",
+};
+
+/** viewport-fit=cover exposes the safe-area insets the shell and floating button pad against. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
