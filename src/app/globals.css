@@ -21,6 +21,35 @@
   --bad: #be0a0a;
   --teal: #0e9aa7;
   --none: #9aa3b2;
+
+  /* Spacing: one 4px scale. Layout reads only the role tokens, which step down by viewport. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --gutter: var(--sp-5); /* screen edge to shell content, and sidebar to main */
+  --page-pad: var(--sp-5); /* main panel inner padding */
+  --gap: var(--sp-4); /* page header to panels, panel to panel */
+  --pad: var(--sp-4); /* panel and tile inner padding (header and body share it) */
+  --pad-y: var(--sp-3); /* panel header vertical padding */
+  --tile-gap: var(--sp-3); /* between KPI tiles */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (max-width: 1024px) {
+  :root {
+    --gutter: var(--sp-4);
+    --page-pad: var(--sp-4);
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --gutter: var(--sp-3);
+    --page-pad: var(--sp-3);
+    --gap: var(--sp-3);
+    --pad: var(--sp-3);
+    --tile-gap: var(--sp-2);
+  }
 }
 
 /* App theme tokens: canvas `t` object */
@@ -92,7 +121,6 @@ body {
   min-height: 44px;
   font-family: var(--font-strong);
   font-size: 15px;
-  transition: filter 0.15s, box-shadow 0.15s;
   border-radius: 12px;
   padding: 0 16px;
   font-weight: 700;
@@ -284,12 +312,13 @@ body {
   .auth-shell {
     align-items: flex-start;
     padding: 40px 16px 32px;
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
   }
   .auth-col {
     gap: 24px;
   }
   .auth-card {
-    padding: 24px 18px 20px;
+    padding: 24px 16px;
   }
   .auth-title {
     font-size: 18px;
@@ -305,8 +334,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 20px;
-  padding: 24px;
+  gap: var(--gutter);
+  /* Notch and home-indicator safe areas (viewport-fit=cover) never eat into the gutter. */
+  padding: max(var(--gutter), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   background: var(--t-body);
   color: var(--t-text);
 }
@@ -420,10 +451,10 @@ html:has(.shell) body {
   background: var(--t-page);
   border: 1px solid var(--t-page-border);
   border-radius: 16px;
-  padding: 24px;
+  padding: var(--page-pad);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--gap);
 }
 .page-head {
   display: flex;
@@ -476,7 +507,7 @@ html:has(.shell) body {
 }
 .panel h2 {
   margin: 0;
-  padding: 12px 14px;
+  padding: var(--pad-y) var(--pad);
   background: var(--sec-bg);
   border-bottom: 1px solid var(--sec-line);
   color: var(--sec-ink);
@@ -486,20 +517,20 @@ html:has(.shell) body {
 }
 .panel-body {
   margin: 0;
-  padding: 14px;
+  padding: var(--pad);
   font-size: 15px;
   line-height: 1.5;
 }
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  padding: 14px;
+  gap: var(--tile-gap);
+  padding: var(--pad);
 }
 .tile {
   min-width: 0;
   min-height: 86px;
-  padding: 14px 14px 18px;
+  padding: var(--pad) var(--pad) calc(var(--pad) + 4px);
   background: var(--tile-bg);
   border: 1px solid var(--tile-border);
   border-radius: 10px;
@@ -532,7 +563,7 @@ html:has(.shell) body {
 .g12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--gap);
 }
 .g12 > * {
   min-width: 0;
@@ -552,7 +583,7 @@ html:has(.shell) body {
 }
 .panel-head > span {
   flex-grow: 1;
-  padding: 12px 14px;
+  padding: var(--pad-y) var(--pad);
 }
 .panel-toggle {
   display: none;
@@ -567,12 +598,12 @@ html:has(.shell) body {
   cursor: pointer;
 }
 .panel-pad {
-  padding: 14px;
+  padding: var(--pad);
 }
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
+  gap: var(--tile-gap);
 }
 /* Each tile spans three shared rows, so labels, values and notes align across a row
    even when one label wraps or a value uses the compact size. */
@@ -616,7 +647,7 @@ html:has(.shell) body {
   text-overflow: ellipsis;
 }
 .extra {
-  padding: 12px 14px;
+  padding: var(--pad-y) var(--pad);
   background: var(--tile-bg);
   border: 1px solid var(--tile-border);
   border-radius: 10px;
@@ -835,7 +866,7 @@ html:has(.shell) body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .date-step {
   width: 44px;
@@ -883,7 +914,7 @@ html:has(.shell) body {
 /* Monthly trend bars */
 .trend-box {
   overflow-x: auto;
-  padding: 14px;
+  padding: var(--pad);
   background: var(--tile-bg);
   border: 1px solid var(--tile-border);
   border-radius: 10px;
@@ -958,7 +989,7 @@ html:has(.shell) body {
 .quick-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .entry-list {
   margin: 0;
@@ -1199,7 +1230,7 @@ span.month-step {
   align-items: center;
   gap: 12px;
   min-height: 64px;
-  padding: 12px 14px;
+  padding: var(--pad-y) var(--pad);
   border: 2px dashed #8a9ab3;
   border-radius: 10px;
   background: #fff;
@@ -1426,8 +1457,8 @@ span.month-step {
 .fab {
   display: none;
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: max(var(--sp-4), env(safe-area-inset-right));
+  bottom: max(var(--sp-4), env(safe-area-inset-bottom));
   z-index: 45;
   align-items: center;
   gap: 8px;
@@ -1545,16 +1576,16 @@ span.month-step {
 
 /* ≤1024px: sidebar collapses to its header row; nav opens as a drawer */
 @media (max-width: 1024px) {
-  .shell {
-    padding: 12px;
-    gap: 12px;
-  }
   .side {
     flex-basis: 100%;
+    /* Full-width header row: may shrink below its content so it never forces page scroll. */
+    min-width: 0;
     padding: 0;
   }
+  /* Header row sits on the same edges as the main panel below it. */
   .side-head {
-    padding: 4px 4px 8px;
+    gap: var(--sp-2);
+    padding: 0;
     border-bottom: 0;
   }
   .side .side-nav,
@@ -1569,7 +1600,7 @@ span.month-step {
     top: 0;
     left: 0;
     bottom: 0;
-    width: 300px;
+    width: 320px;
     max-width: calc(100% - 48px);
     z-index: 50;
     overflow-y: auto;
@@ -1580,6 +1611,14 @@ span.month-step {
   .side.open .side-head {
     padding: 16px 8px;
     border-bottom: 1px solid var(--t-div);
+  }
+  /* Narrow drawer: drop the «+» and the spacer's extra gap from its header so the brand name fits. */
+  .side.open .side-head .quick-btn,
+  .side.open .side-head .ml-auto {
+    display: none;
+  }
+  .side.open .side-head > .icon-btn:last-child {
+    margin-left: auto;
   }
   .side.open .side-nav,
   .side.open .side-prof {
@@ -1609,8 +1648,9 @@ span.month-step {
   .fab {
     display: flex;
   }
-  .main {
-    margin-bottom: 72px;
+  /* Room for the floating «Белгілеу» button: its 56px height plus one gap. */
+  .shell {
+    padding-bottom: calc(56px + var(--sp-4) + max(var(--sp-4), env(safe-area-inset-bottom)));
   }
   .quick-row {
     grid-template-columns: 1fr;
@@ -1622,41 +1662,60 @@ span.month-step {
   .panel-pad.shut {
     display: none;
   }
-  .g12 {
-    gap: 12px;
-  }
   .main {
-    padding: 16px;
     border-radius: 12px;
   }
   .page-head h1 {
     font-size: 20px;
   }
-  .tiles {
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 8px;
-    padding: 10px;
-  }
+  .tiles,
   .kpis {
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 8px;
-  }
-  .panel-pad {
-    padding: 10px;
   }
   .tile {
     min-height: 0;
-    padding: 10px 10px 14px;
-    gap: 4px;
+    gap: var(--sp-1);
   }
+  .tile-label {
+    letter-spacing: 0.04em;
+  }
+  /* Long values (dates, prayer names) wrap instead of being cut with an ellipsis. */
   .tile-value {
     font-size: 22px;
+    white-space: normal;
   }
+}
+/* Quiet press feedback: a short ease-out on colour and a slight shrink while pressed. */
+.btn,
+.btn-seg,
+.icon-btn,
+.quick-btn,
+.fab,
+.quick-chip,
+.today-item,
+.pick-option,
+.date-step,
+.month-step,
+.nav-link,
+.entry-delete,
+.panel-toggle {
+  transition:
+    transform 0.12s var(--ease-out),
+    filter 0.15s var(--ease-out),
+    background-color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out);
+}
+:is(.btn, .btn-seg, .icon-btn, .quick-btn, .fab, .quick-chip, .today-item, .pick-option, .date-step, .month-step, .entry-delete):active:not(:disabled) {
+  transform: scale(0.97);
 }
 @media (prefers-reduced-motion: reduce) {
   .side.open,
   .scrim {
     animation: none;
+  }
+  :is(.btn, .btn-seg, .icon-btn, .quick-btn, .fab, .quick-chip, .today-item, .pick-option, .date-step, .month-step, .entry-delete):active:not(:disabled) {
+    transform: none;
   }
 }
 @keyframes drawer-in {
